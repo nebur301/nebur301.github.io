@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Oficina — Orçamentos</title>
+<script>
+const CFG = {
+  SUPA_URL: "https://ggwcusqdigaadwmeznvw.supabase.co",
+  SUPA_KEY: "sb_publishable_iJAMiygHSrjtxjqr5tTKhQ_91HuWXy-"
+};
+</script>
+<style>
+:root{--bg:#0d1014;--p1:#151a20;--p2:#1c232b;--ln:#29323c;--tx:#e8edf2;--mu:#8995a1;--ac:#f5a524;--ok:#3fb950;--bad:#f85149;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:11px 12px;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mu);margin:0 0 5px 2px}
+a.btn{color:var(--tx);display:inline-block}
+.btn{border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:600}
+.btn.ac{background:var(--ac);border-color:var(--ac);color:#111}
+.btn.full{width:100%}
+.btn.sm{padding:7px 11px;font-size:13px}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5}
+.mu{color:var(--mu);font-size:13px}
+.hide{display:none!important}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stack>*+*{margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 140px}
+
+/* início */
+#inicio .hero{text-align:center;padding:40px 10px 20px}
+#inicio .hero .ic{font-size:54px}
+#inicio h1{margin:8px 0 4px;font-size:24px}
+.lista-of button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.lista-of img,.lista-of .ph{width:40px;height:40px;border-radius:8px;object-fit:contain;background:#000;display:grid;place-items:center}
+.codigo-in{text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:22px;font-weight:700}
+
+/* app */
+.top{position:sticky;top:0;z-index:5;background:rgba(13,16,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.top .in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{height:40px;max-width:90px;object-fit:contain;border-radius:6px}
+.top .nm{font-weight:800;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--p1);border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:none;padding:9px 0 10px;color:var(--mu);font-size:12px;cursor:pointer}
+.tabs button b{display:block;font-size:20px;line-height:1.2}
+.tabs button.on{color:var(--ac)}
+
+.cat{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.cat>summary{list-style:none;padding:13px 14px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary .n{color:var(--mu);font-weight:500}
+.cat>summary .q{background:var(--ac);color:#111;border-radius:20px;padding:0 8px;font-size:12px;margin-left:6px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--ln)}
+.it.tem{background:color-mix(in srgb,var(--ac) 9%,transparent)}
+.it .info{flex:1;min-width:0}
+.it .t{font-weight:600}
+.it .s{font-size:12px;color:var(--mu)}
+.it .pr{font-weight:700;white-space:nowrap}
+.it .preco-var{margin-top:6px;display:flex;gap:6px;align-items:center}
+.it .preco-var input{width:110px;padding:6px 8px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);font-size:19px;cursor:pointer;line-height:1}
+.qty input{width:44px;text-align:center;padding:6px 2px}
+
+.barra{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:6;padding:0 12px 10px}
+.barra .in{max-width:796px;margin:0 auto;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px #000a}
+.barra .tt{flex:1}
+.barra .tt b{font-size:20px;color:var(--ac)}
+
+.modal{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:flex-end;justify-content:center}
+.modal .sh{background:var(--p1);border:1px solid var(--ln);border-radius:16px 16px 0 0;width:100%;max-width:820px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.modal .sh{border-radius:16px}}
+.sh h2{margin:0 0 12px;font-size:18px}
+.linha{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--ln);font-size:14px}
+.tot{display:flex;justify-content:space-between;padding:5px 0}
+.tot.big{font-size:22px;font-weight:800;color:var(--ac)}
+.prev{width:100%;border-radius:10px;border:1px solid var(--ln);background:#fff}
+.linkbox{display:flex;gap:6px}
+.linkbox input{font-size:12px}
+
+.hist{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.hist img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px;background:#fff}
+.hist .i{flex:1;min-width:0}
+
+.ped{display:grid;grid-template-columns:1.1fr 1.6fr .8fr .8fr .7fr .7fr 34px;gap:6px;align-items:center;margin-bottom:6px}
+.ped input{padding:7px 8px;font-size:13px}
+.ped.h{font-size:11px;color:var(--mu)}
+@media(max-width:640px){.ped{grid-template-columns:1fr 1fr 1fr 34px}.ped .op{display:none}.ped.h .op{display:none}}
+.logo-prev{width:110px;height:110px;border-radius:10px;background:#000;object-fit:contain;border:1px solid var(--ln)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:40;background:var(--ok);color:#111;font-weight:700;padding:10px 16px;border-radius:10px;display:none;max-width:90vw}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #0005;border-top-color:#111;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ================= INÍCIO ================= -->
+<section id="inicio" class="wrap hide">
+ <div class="hero"><div class="ic">🔧</div><h1>Orçamentos Oficina</h1><div class="mu">Entra com o código da tua oficina ou cria uma nova</div></div>
+ <div class="card hide" id="minhas"><h3>As minhas oficinas</h3><div class="lista-of" id="listaOf"></div></div>
+ <div class="card stack">
+  <h3>Entrar numa oficina</h3>
+  <input id="inCodigo" class="codigo-in" maxlength="6" placeholder="CÓDIGO" autocomplete="off">
+  <button class="btn ac full" onclick="entrarCodigo()">Entrar</button>
+ </div>
+ <div class="card stack">
+  <h3>Criar oficina nova</h3>
+  <div><label>Nome da oficina</label><input id="novoNome" maxlength="60"></div>
+  <div class="g2">
+   <div><label>Password de dono</label><input id="novoPin" type="password"></div>
+   <div><label>Repetir password</label><input id="novoPin2" type="password"></div>
+  </div>
+  <div class="mu">A password é só tua: serve para mudar preços, logo e webhook. Os mecânicos só precisam do código.</div>
+  <button class="btn full" onclick="criarOficina()">Criar oficina</button>
+ </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="hide">
+ <div class="top"><div class="in">
+  <img id="topLogo" class="hide" alt="">
+  <div class="nm" id="topNome"></div>
+  <button class="btn sm" onclick="sair()">Trocar</button>
+ </div></div>
+
+ <!-- ORÇAMENTO -->
+ <div class="wrap" id="t-orc">
+  <div class="card">
+   <div class="g2">
+    <div><label>Cliente</label><input id="oCliente" maxlength="60"></div>
+    <div><label>Matrícula</label><input id="oMat" maxlength="20"></div>
+    <div><label>Viatura</label><input id="oViatura" maxlength="60"></div>
+    <div><label>Mecânico</label><input id="oMec" maxlength="60"></div>
+   </div>
+  </div>
+  <input id="filtro" placeholder="🔎 Pesquisar peça..." style="margin-bottom:12px">
+  <div id="cats"></div>
+ </div>
+
+ <!-- HISTÓRICO -->
+ <div class="wrap hide" id="t-hist">
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Últimos orçamentos</h3><button class="btn sm" onclick="carregarHist()">↻</button></div>
+  <div id="histLista" style="margin-top:8px"></div></div>
+ </div>
+
+ <!-- GESTÃO -->
+ <div class="wrap hide" id="t-gest">
+  <div class="card" id="gLogin">
+   <h3>Área do dono</h3>
+   <div class="stack"><div><label>Password de dono</label><input id="gPin" type="password"></div>
+   <button class="btn ac full" onclick="loginDono()">Entrar</button></div>
+  </div>
+  <div id="gPainel" class="hide">
+   <div class="card">
+    <h3>Código para os mecânicos</h3>
+    <div class="linkbox"><input id="gCodigo" readonly class="codigo-in" style="font-size:20px"><button class="btn" onclick="copiar($('gCodigo').value)">Copiar</button></div>
+    <div class="mu" style="margin-top:6px">Quem tiver este código entra na oficina e faz orçamentos, mas não muda preços.</div>
+   </div>
+   <div class="card stack">
+    <h3>Dados da oficina</h3>
+    <div class="row" style="gap:14px;align-items:flex-start">
+     <img id="gLogoPrev" class="logo-prev" alt="">
+     <div class="stack" style="flex:1">
+      <button class="btn" onclick="$('gLogoFile').click()">📷 Carregar logo</button>
+      <button class="btn sm bad" onclick="tirarLogo()">Remover logo</button>
+      <input type="file" id="gLogoFile" accept="image/*" class="hide">
+     </div>
+    </div>
+    <div><label>Nome</label><input id="gNome" maxlength="60"></div>
+    <div class="g3">
+     <div><label>Cor</label><input id="gCor" type="color" style="height:44px;padding:4px"></div>
+     <div><label>Moeda</label><select id="gMoeda"><option>€</option><option>$</option></select></div>
+     <div><label>Mão de obra %</label><input id="gPct" type="number" min="0" max="500" step="1"></div>
+    </div>
+    <div><label>Webhook do Discord</label><input id="gWebhook" placeholder="https://discord.com/api/webhooks/..."></div>
+    <div class="row"><button class="btn sm" onclick="testarWebhook()">Testar webhook</button><span class="mu">Guarda primeiro, depois testa.</span></div>
+    <div><label>Nova password de dono (opcional)</label><input id="gNovoPin" type="password"></div>
+    <button class="btn ac full" onclick="guardarOficina()">Guardar dados</button>
+   </div>
+   <div class="card">
+    <h3>Peças e preços <span class="mu" id="gNPecas"></span></h3>
+    <div class="row" style="flex-wrap:wrap;margin-bottom:12px">
+     <button class="btn sm" onclick="addPeca()">➕ Peça</button>
+     <button class="btn sm" onclick="carregarPadrao()">Lista padrão</button>
+     <button class="btn sm" onclick="$('gCsv').click()">Importar CSV</button>
+     <button class="btn sm" onclick="exportarCsv()">Exportar CSV</button>
+     <input type="file" id="gCsv" accept=".csv,text/csv" class="hide">
+    </div>
+    <input id="gFiltro" placeholder="Filtrar..." style="margin-bottom:10px">
+    <div class="ped h"><span>Categoria</span><span>Peça</span><span>Preço</span><span>M.O. fixa</span><span class="op">Mín</span><span class="op">Máx</span><span></span></div>
+    <div id="gPecas"></div>
+    <div class="mu" style="margin:8px 0">M.O. fixa vazia = usa a percentagem da oficina. Mín/Máx = deixa o mecânico ajustar o preço dentro desse intervalo.</div>
+    <button class="btn ac full" onclick="guardarPecas()">Guardar peças</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="barra" id="barra"><div class="in">
+  <div class="tt"><div class="mu" id="bItens">0 itens</div><b id="bTotal">0 €</b></div>
+  <button class="btn ac" onclick="abrirRevisao()">Criar orçamento</button>
+ </div></div>
+
+ <nav class="tabs">
+  <button data-t="orc" class="on"><b>🧾</b>Orçamento</button>
+  <button data-t="hist"><b>🕘</b>Histórico</button>
+  <button data-t="gest"><b>⚙️</b>Gestão</button>
+ </nav>
+</section>
+
+<div id="modal" class="modal hide" onclick="if(event.target===this)fecharModal()"><div class="sh" id="modalSh"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== base ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='oficinasApp_v1';
+let S={}; try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+S.lista=S.lista||[]; S.pins=S.pins||{};
+const store=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let OF=null, QTD={}, PRECO={}, ADMIN=null, GPECAS=[];
+
+function toast(t,bad){const e=$('toast');e.textContent=t;e.style.background=bad?'var(--bad)':'var(--ok)';e.style.color=bad?'#fff':'#111';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function num(v){let s=String(v??'').replace(/[^\d,.\-]/g,'');if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else s=s.replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n}
+function numOrNull(v){return String(v??'').trim()===''?null:num(v)}
+function money(v){v=Math.round(Number(v||0)*100)/100;const dd=Number.isInteger(v)?0:2;const s=v.toLocaleString('pt-PT',{minimumFractionDigits:dd,maximumFractionDigits:dd});return (OF&&OF.moeda==='$')?'$'+s:s+' '+((OF&&OF.moeda)||'€')}
+function copiar(t){const ok=()=>toast('Copiado!');const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()}
+function setAccent(c){document.documentElement.style.setProperty('--ac',c||'#f5a524')}
+
+async function rpc(nome,args){
+ const r=await fetch(`${CFG.SUPA_URL}/rest/v1/rpc/${nome}`,{method:'POST',headers:{apikey:CFG.SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text();let j;try{j=t?JSON.parse(t):null}catch(e){j=t}
+ if(!r.ok)throw new Error((j&&j.message)||('Erro '+r.status));
+ return j;
+}
+async function fn(body){
+ const r=await fetch(`${CFG.SUPA_URL}/functions/v1/fatura`,{method:'POST',headers:{apikey:CFG.SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let j;try{j=await r.json()}catch(e){j={}}
+ if(!r.ok||j.erro)throw new Error(j.erro||j.message||('Erro '+r.status));
+ return j;
+}
+
+/* ===================== início ===================== */
+function mostrarInicio(){
+ $('app').classList.add('hide');$('inicio').classList.remove('hide');setAccent();
+ $('minhas').classList.toggle('hide',!S.lista.length);
+ $('listaOf').innerHTML=S.lista.map(o=>`<button onclick="abrirOficina('${esc(o.codigo)}')">${o.logo?`<img src="${esc(o.logo)}" alt="">`:'<span class="ph">🔧</span>'}<span style="flex:1"><b>${esc(o.nome)}</b><br><span class="mu">${esc(o.codigo)}</span></span><span class="mu">›</span></button>`).join('');
+}
+async function entrarCodigo(){const c=$('inCodigo').value.trim().toUpperCase();if(c.length<4)return toast('Escreve o código',1);await abrirOficina(c)}
+async function criarOficina(){
+ const n=$('novoNome').value.trim(),p=$('novoPin').value,p2=$('novoPin2').value;
+ if(n.length<2)return toast('Escreve o nome da oficina',1);
+ if(p.length<4)return toast('Password com pelo menos 4 caracteres',1);
+ if(p!==p2)return toast('As passwords não coincidem',1);
+ try{const r=await rpc('criar_oficina',{p_nome:n,p_pin:p});S.pins[r.codigo]=p;store();
+  await abrirOficina(r.codigo);
+  document.querySelector('.tabs button[data-t=gest]').click();
+  toast('Oficina criada! Código: '+r.codigo);
+ }catch(e){toast(e.message,1)}
+}
+async function abrirOficina(codigo){
+ try{
+  const o=await rpc('entrar',{p_codigo:codigo});
+  OF=o;OF.pecas=(o.pecas||[]).map(p=>({...p,preco:+p.preco,mo:p.mo==null?null:+p.mo,min:p.min==null?null:+p.min,max:p.max==null?null:+p.max}));
+  S.lista=[{codigo:o.codigo,nome:o.nome,logo:o.logo_url},...S.lista.filter(x=>x.codigo!==o.codigo)].slice(0,10);S.atual=o.codigo;store();
+  QTD={};PRECO={};ADMIN=null;
+  setAccent(o.cor);
+  $('topNome').textContent=o.nome;
+  $('topLogo').classList.toggle('hide',!o.logo_url);if(o.logo_url)$('topLogo').src=o.logo_url;
+  document.title=o.nome+' — Orçamentos';
+  $('oMec').value=S.mecanico||'';
+  $('inicio').classList.add('hide');$('app').classList.remove('hide');
+  renderCats();renderBarra();
+  $('gLogin').classList.remove('hide');$('gPainel').classList.add('hide');$('gPin').value=S.pins[o.codigo]||'';
+ }catch(e){toast(e.message==='Código inválido'?'Código não encontrado':e.message,1)}
+}
+function sair(){S.atual=null;store();OF=null;mostrarInicio()}
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['orc','hist','gest'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+ $('barra').classList.toggle('hide',b.dataset.t!=='orc');
+ if(b.dataset.t==='hist')carregarHist();
+ if(b.dataset.t==='gest'&&!ADMIN&&$('gPin').value)loginDono(true);
+ window.scrollTo(0,0);
+});
+
+/* ===================== orçamento ===================== */
+const K=p=>p.categoria+'|'+p.nome;
+function precoUnit(p){const k=K(p);if(p.min!=null||p.max!=null){let v=PRECO[k]!=null?PRECO[k]:p.preco;if(p.min!=null)v=Math.max(p.min,v);if(p.max!=null)v=Math.min(p.max,v);return v}return p.preco}
+function moUnit(p,preco){return p.mo!=null?p.mo:Math.round(preco*(+OF.mo_pct||0)/100)}
+function linhas(){return OF.pecas.filter(p=>QTD[K(p)]>0).map(p=>{const pu=precoUnit(p),mo=moUnit(p,pu),q=QTD[K(p)];return{categoria:p.categoria,nome:p.nome,q,preco:pu,mo,total:(pu+mo)*q}})}
+function calc(L,desc){const pecas=L.reduce((s,l)=>s+l.preco*l.q,0),mo=L.reduce((s,l)=>s+l.mo*l.q,0),sub=pecas+mo,d=Math.min(100,Math.max(0,desc||0)),dv=Math.round(sub*d)/100;return{pecas,mo,sub,d,dv,total:sub-dv}}
+
+function renderCats(){
+ const f=$('filtro').value.trim().toLowerCase();
+ const cats={};OF.pecas.forEach(p=>{if(f&&!(p.nome+' '+p.categoria).toLowerCase().includes(f))return;(cats[p.categoria]=cats[p.categoria]||[]).push(p)});
+ const abertos=new Set([...document.querySelectorAll('#cats details[open]')].map(d=>d.dataset.c));
+ let h='';
+ for(const c in cats){
+  const q=cats[c].reduce((s,p)=>s+(QTD[K(p)]||0),0);
+  h+=`<details class="cat" data-c="${esc(c)}" ${f||abertos.has(c)?'open':''}><summary><span>${esc(c)} <span class="n">${cats[c].length}</span>${q?`<span class="q">${q}</span>`:''}</span><span class="mu">▾</span></summary>`;
+  cats[c].forEach(p=>{
+   const k=K(p),q=QTD[k]||0,pu=precoUnit(p),mo=moUnit(p,pu),var_=p.min!=null||p.max!=null;
+   h+=`<div class="it ${q?'tem':''}"><div class="info"><div class="t">${esc(p.nome)}</div>
+    <div class="s">${var_?`Entre ${money(p.min??0)} e ${money(p.max??pu)}`:`Peça ${money(pu)} · M.O. ${money(mo)}`}</div>
+    ${var_&&q?`<div class="preco-var"><span class="mu">Preço:</span><input data-pv="${esc(k)}" inputmode="decimal" value="${pu}"></div>`:''}
+   </div><div class="pr">${money(pu+mo)}</div>
+   <div class="qty"><button data-k="${esc(k)}" data-d="-1">−</button><input data-k="${esc(k)}" value="${q||''}" inputmode="numeric"><button data-k="${esc(k)}" data-d="1">+</button></div></div>`;
+  });
+  h+='</details>';
+ }
+ $('cats').innerHTML=h||'<div class="card mu">'+(OF.pecas.length?'Nenhuma peça encontrada.':'Esta oficina ainda não tem peças. O dono tem de as adicionar em Gestão.')+'</div>';
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;QTD[k]=Math.max(0,(QTD[k]||0)+ +b.dataset.d);if(!QTD[k])delete QTD[k];renderCats();renderBarra()});
+$('cats').addEventListener('change',e=>{
+ const i=e.target.closest('input[data-k]');if(i){const v=Math.max(0,Math.round(num(i.value)));if(v)QTD[i.dataset.k]=v;else delete QTD[i.dataset.k];setTimeout(()=>{renderCats();renderBarra()});return}
+ const pv=e.target.closest('input[data-pv]');if(pv){PRECO[pv.dataset.pv]=num(pv.value);setTimeout(()=>{renderCats();renderBarra()})}
+});
+$('filtro').oninput=renderCats;
+$('oMec').onchange=()=>{S.mecanico=$('oMec').value.trim();store()};
+function renderBarra(){const L=linhas(),t=calc(L,0),n=L.reduce((s,l)=>s+l.q,0);$('bItens').textContent=n+(n===1?' item':' itens');$('bTotal').textContent=money(t.total)}
+
+function abrirRevisao(){
+ const L=linhas();if(!L.length)return toast('Adiciona pelo menos uma peça',1);
+ $('modalSh').innerHTML=`<h2>Rever orçamento</h2>
+ <div id="rvL">${L.map(l=>`<div class="linha"><span>${l.q}× ${esc(l.nome)}</span><b>${money(l.total)}</b></div>`).join('')}</div>
+ <div class="g2" style="margin:14px 0"><div><label>Desconto %</label><input id="rvDesc" type="number" min="0" max="100" value="0"></div><div></div></div>
+ <div id="rvT"></div>
+ <div class="g2" style="margin-top:14px"><button class="btn" onclick="fecharModal()">Voltar</button><button class="btn ac" id="rvBtn" onclick="criarOrcamento()">Criar orçamento</button></div>`;
+ const upd=()=>{const t=calc(L,num($('rvDesc').value));$('rvT').innerHTML=`<div class="tot"><span>Peças</span><span>${money(t.pecas)}</span></div><div class="tot"><span>Mão de obra</span><span>${money(t.mo)}</span></div>${t.dv?`<div class="tot"><span>Desconto ${t.d}%</span><span>−${money(t.dv)}</span></div>`:''}<div class="tot big"><span>TOTAL</span><span>${money(t.total)}</span></div>`};
+ $('rvDesc').oninput=upd;upd();$('modal').classList.remove('hide');
+}
+function fecharModal(){$('modal').classList.add('hide')}
+
+async function criarOrcamento(){
+ const btn=$('rvBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>A criar...';
+ try{
+  const L=linhas(),desc=num($('rvDesc').value),t=calc(L,desc);
+  const dados={cliente:$('oCliente').value.trim(),matricula:$('oMat').value.trim().toUpperCase(),viatura:$('oViatura').value.trim(),mecanico:$('oMec').value.trim(),linhas:L,desconto:t.d,total:t.total};
+  const numero=await rpc('reservar_numero',{p_codigo:OF.codigo});
+  const png=await desenharFatura({...dados,numero,t,data:new Date()});
+  const r=await fn({acao:'orcamento',codigo:OF.codigo,numero,dados,png});
+  mostrarResultado(r,png);
+  QTD={};PRECO={};['oCliente','oMat','oViatura'].forEach(i=>$(i).value='');renderCats();renderBarra();
+ }catch(e){toast(e.message,1);btn.disabled=false;btn.textContent='Tentar de novo'}
+}
+function mostrarResultado(r,png){
+ const disc=r.discord==='enviado'?'✅ Enviado para o Discord':(r.discord==='sem webhook'?'ℹ️ Sem webhook configurado':'⚠️ Discord: '+r.discord);
+ $('modalSh').innerHTML=`<h2>Orçamento Nº ${String(r.numero).padStart(4,'0')} criado</h2>
+ <div class="mu" style="margin-bottom:10px">${esc(disc)}</div>
+ <img class="prev" src="${png}" alt="">
+ <label style="margin-top:14px">Link da imagem (para a impressora)</label>
+ <div class="linkbox"><input readonly value="${esc(r.url)}" onclick="this.select()"><button class="btn ac" onclick="copiar('${esc(r.url)}')">Copiar</button></div>
+ <div class="g2" style="margin-top:14px"><a class="btn" style="text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir imagem</a><button class="btn" onclick="fecharModal()">Novo orçamento</button></div>`;
+ copiar(r.url);
+}
+
+/* ===================== fatura PNG ===================== */
+function carregarImg(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.startsWith('data:')?src:src+(src.includes('?')?'&':'?')+'c=1'})}
+function wrapText(ctx,t,maxW){const w=String(t).split(/\s+/),L=[];let cur='';for(const x of w){const tst=cur?cur+' '+x:x;if(ctx.measureText(tst).width>maxW&&cur){L.push(cur);cur=x}else cur=tst}if(cur)L.push(cur);return L.length?L:['']}
+async function desenharFatura(d){
+ const logo=await carregarImg(OF.logo_url);
+ const W=1000,P=50,AC=OF.cor||'#f5a524',FONT='Segoe UI, Roboto, Arial, sans-serif';
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ const f=(w,s)=>ctx.font=`${w} ${s}px ${FONT}`;
+ const draw=(on)=>{
+  let y=P;
+  // ---- cabeçalho (ajusta ao logo e ao nome) ----
+  let lw=0,lh=0;
+  if(logo){const sc=Math.min(200/logo.width,150/logo.height,1.5);lw=logo.width*sc;lh=logo.height*sc;if(on)ctx.drawImage(logo,P,y,lw,lh)}
+  const rightW=260,nx=P+(lw?lw+24:0),nw=W-P-rightW-nx-10;
+  f('800',40);const nl=wrapText(ctx,OF.nome,nw);
+  let ny=y+(lh&&nl.length*46<lh?(lh-nl.length*46)/2:0)+38;
+  if(on){ctx.fillStyle='#111';nl.forEach((l,i)=>ctx.fillText(l,nx,ny+i*46))}
+  const nameH=(ny-y)+(nl.length-1)*46+12;
+  if(on){ctx.textAlign='right';f('800',30);ctx.fillStyle=AC;ctx.fillText('ORÇAMENTO',W-P,y+34);
+   f('700',22);ctx.fillStyle='#111';ctx.fillText('Nº '+String(d.numero).padStart(4,'0'),W-P,y+66);
+   f('400',18);ctx.fillStyle='#555';ctx.fillText(d.data.toLocaleDateString('pt-PT')+' '+d.data.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),W-P,y+94);ctx.textAlign='left'}
+  y+=Math.max(lh,nameH,104)+20;
+  if(on){ctx.fillStyle=AC;ctx.fillRect(P,y,W-2*P,6)}y+=28;
+  // ---- cliente ----
+  const cli=[['Cliente',d.cliente],['Matrícula',d.matricula],['Viatura',d.viatura],['Mecânico',d.mecanico]].filter(x=>x[1]);
+  if(cli.length){
+   const rows=Math.ceil(cli.length/2),bh=rows*52+20;
+   if(on){ctx.fillStyle='#f4f5f7';ctx.fillRect(P,y,W-2*P,bh);
+    cli.forEach((c,i)=>{const cx=P+20+(i%2)*((W-2*P)/2),cy=y+30+Math.floor(i/2)*52;f('600',14);ctx.fillStyle='#777';ctx.fillText(c[0].toUpperCase(),cx,cy);f('700',20);ctx.fillStyle='#111';ctx.fillText(String(c[1]).slice(0,40),cx,cy+24)})}
+   y+=bh+28;
+  }
+  // ---- tabela ----
+  const cols=[{t:'Peça / Serviço',x:P+14,a:'left'},{t:'Qtd',x:590,a:'right'},{t:'Peça',x:700,a:'right'},{t:'M. obra',x:820,a:'right'},{t:'Total',x:W-P-14,a:'right'}];
+  if(on){ctx.fillStyle='#111';ctx.fillRect(P,y,W-2*P,40);f('700',15);ctx.fillStyle='#fff';cols.forEach(c=>{ctx.textAlign=c.a;ctx.fillText(c.t,c.x,y+26)});ctx.textAlign='left'}
+  y+=40;
+  d.linhas.forEach((l,i)=>{
+   f('600',18);const nlines=wrapText(ctx,l.nome,470),rh=Math.max(46,nlines.length*24+22);
+   if(on){if(i%2){ctx.fillStyle='#f7f7f8';ctx.fillRect(P,y,W-2*P,rh)}
+    ctx.fillStyle='#111';nlines.forEach((t,j)=>ctx.fillText(t,P+14,y+30+j*24));
+    f('400',18);ctx.textAlign='right';ctx.fillStyle='#333';
+    ctx.fillText(String(l.q),590,y+30);ctx.fillText(money(l.preco),700,y+30);ctx.fillText(money(l.mo),820,y+30);
+    f('700',18);ctx.fillStyle='#111';ctx.fillText(money(l.total),W-P-14,y+30);ctx.textAlign='left';
+    ctx.fillStyle='#e3e3e6';ctx.fillRect(P,y+rh-1,W-2*P,1)}
+   y+=rh;
+  });
+  y+=22;
+  // ---- totais ----
+  const tx=W-P-380,tot=[['Peças',money(d.t.pecas)],['Mão de obra',money(d.t.mo)]];if(d.t.dv)tot.push([`Desconto ${d.t.d}%`,'−'+money(d.t.dv)]);
+  tot.forEach(r=>{if(on){f('400',19);ctx.fillStyle='#444';ctx.fillText(r[0],tx,y+22);ctx.textAlign='right';ctx.fillStyle='#111';ctx.fillText(r[1],W-P-14,y+22);ctx.textAlign='left'}y+=34});
+  y+=6;
+  if(on){ctx.fillStyle=AC;ctx.fillRect(tx-14,y,W-P-tx+14,58);f('800',26);ctx.fillStyle='#111';ctx.fillText('TOTAL',tx,y+39);ctx.textAlign='right';ctx.fillText(money(d.t.total),W-P-14,y+39);ctx.textAlign='left'}
+  y+=58+40;
+  if(on){ctx.fillStyle='#e3e3e6';ctx.fillRect(P,y,W-2*P,1);f('400',14);ctx.fillStyle='#888';ctx.fillText(OF.nome+' · Orçamento Nº '+String(d.numero).padStart(4,'0'),P,y+26);ctx.textAlign='right';ctx.fillText('Válido sujeito a confirmação',W-P,y+26);ctx.textAlign='left'}
+  return y+P;
+ };
+ cv.width=W;cv.height=2000;const H=draw(false);
+ cv.height=Math.ceil(H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);draw(true);
+ return cv.toDataURL('image/png');
+}
+
+/* ===================== histórico ===================== */
+async function carregarHist(){
+ $('histLista').innerHTML='<div class="mu">A carregar...</div>';
+ try{const h=await rpc('listar_orcamentos',{p_codigo:OF.codigo,p_limite:60});
+  $('histLista').innerHTML=h.length?h.map(o=>`<div class="hist"><a href="${esc(o.png_url)}" target="_blank" rel="noopener"><img src="${esc(o.png_url)}" alt="" loading="lazy"></a>
+   <div class="i"><b>Nº ${String(o.numero).padStart(4,'0')}</b> · ${money(o.total)}<div class="mu">${esc(o.cliente||'—')}${o.matricula?' · '+esc(o.matricula):''}${o.mecanico?' · '+esc(o.mecanico):''}</div><div class="mu">${new Date(o.criado).toLocaleString('pt-PT')}</div></div>
+   <button class="btn sm" onclick="copiar('${esc(o.png_url)}')">Link</button></div>`).join(''):'<div class="mu">Ainda não há orçamentos.</div>';
+ }catch(e){$('histLista').innerHTML='<div class="mu">'+esc(e.message)+'</div>'}
+}
+
+/* ===================== gestão (dono) ===================== */
+async function loginDono(silencioso){
+ const pin=$('gPin').value;if(!pin)return silencioso||toast('Escreve a password',1);
+ try{const r=await rpc('admin_entrar',{p_codigo:OF.codigo,p_pin:pin});ADMIN={pin,webhook:r.webhook||''};S.pins[OF.codigo]=pin;store();abrirPainel()}
+ catch(e){if(!silencioso)toast(e.message,1)}
+}
+function abrirPainel(){
+ $('gLogin').classList.add('hide');$('gPainel').classList.remove('hide');
+ $('gCodigo').value=OF.codigo;$('gNome').value=OF.nome;$('gCor').value=OF.cor||'#f5a524';$('gMoeda').value=OF.moeda||'€';$('gPct').value=OF.mo_pct;
+ $('gWebhook').value=ADMIN.webhook;$('gNovoPin').value='';
+ $('gLogoPrev').src=OF.logo_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
+ GPECAS=OF.pecas.map(p=>({...p}));renderGPecas();
+}
+async function guardarOficina(){
+ const dados={nome:$('gNome').value.trim(),cor:$('gCor').value,moeda:$('gMoeda').value,mo_pct:num($('gPct').value),webhook:$('gWebhook').value.trim()};
+ if(dados.webhook&&!/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\//.test(dados.webhook))return toast('O webhook não parece um link do Discord',1);
+ const np=$('gNovoPin').value;if(np){if(np.length<4)return toast('Nova password: mínimo 4 caracteres',1);dados.novo_pin=np}
+ try{await rpc('admin_oficina',{p_codigo:OF.codigo,p_pin:ADMIN.pin,p_dados:dados});
+  if(np){ADMIN.pin=np;S.pins[OF.codigo]=np;store()}ADMIN.webhook=dados.webhook;
+  Object.assign(OF,{nome:dados.nome||OF.nome,cor:dados.cor,moeda:dados.moeda,mo_pct:dados.mo_pct});
+  setAccent(OF.cor);$('topNome').textContent=OF.nome;renderCats();renderBarra();toast('Dados guardados');
+ }catch(e){toast(e.message,1)}
+}
+async function testarWebhook(){try{await fn({acao:'teste_webhook',codigo:OF.codigo,pin:ADMIN.pin});toast('Mensagem enviada para o Discord')}catch(e){toast(e.message,1)}}
+$('gLogoFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+  const sc=Math.min(1,512/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  toast('A carregar logo...');
+  const r=await fn({acao:'logo',codigo:OF.codigo,pin:ADMIN.pin,png:c.toDataURL('image/png')});
+  OF.logo_url=r.url;$('gLogoPrev').src=r.url;$('topLogo').src=r.url;$('topLogo').classList.remove('hide');
+  S.lista.forEach(o=>{if(o.codigo===OF.codigo)o.logo=r.url});store();toast('Logo atualizado');
+ }catch(err){toast(err.message||'Imagem inválida',1)}
+};
+async function tirarLogo(){if(!confirm('Remover o logo?'))return;try{await rpc('admin_oficina',{p_codigo:OF.codigo,p_pin:ADMIN.pin,p_dados:{logo_url:''}});OF.logo_url=null;$('topLogo').classList.add('hide');$('gLogoPrev').removeAttribute('src');toast('Logo removido')}catch(e){toast(e.message,1)}}
+
+function renderGPecas(){
+ const f=$('gFiltro').value.trim().toLowerCase();
+ $('gNPecas').textContent='('+GPECAS.length+')';
+ $('gPecas').innerHTML=GPECAS.map((p,i)=>(f&&!(p.nome+' '+p.categoria).toLowerCase().includes(f))?'':`<div class="ped" data-i="${i}">
+  <input data-f="categoria" value="${esc(p.categoria)}"><input data-f="nome" value="${esc(p.nome)}">
+  <input data-f="preco" inputmode="decimal" value="${p.preco??''}"><input data-f="mo" inputmode="decimal" placeholder="${OF.mo_pct}%" value="${p.mo??''}">
+  <input class="op" data-f="min" inputmode="decimal" value="${p.min??''}"><input class="op" data-f="max" inputmode="decimal" value="${p.max??''}">
+  <button class="btn sm bad" data-del="${i}">✕</button></div>`).join('');
+}
+$('gFiltro').oninput=renderGPecas;
+$('gPecas').addEventListener('input',e=>{const row=e.target.closest('.ped');if(!row||!e.target.dataset.f)return;const p=GPECAS[+row.dataset.i],k=e.target.dataset.f;p[k]=['preco','mo','min','max'].includes(k)?numOrNull(e.target.value):e.target.value});
+$('gPecas').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;GPECAS.splice(+b.dataset.del,1);renderGPecas()});
+function addPeca(){GPECAS.unshift({categoria:'Diversos',nome:'',preco:0,mo:null,min:null,max:null});$('gFiltro').value='';renderGPecas();document.querySelector('#gPecas .ped input[data-f=nome]')?.focus()}
+function carregarPadrao(){if(GPECAS.length&&!confirm('Substituir a lista atual pela lista padrão ('+PADRAO.length+' itens)?'))return;GPECAS=PADRAO.map(p=>({...p}));renderGPecas();toast('Lista padrão carregada. Carrega em "Guardar peças".')}
+async function guardarPecas(){
+ const lista=GPECAS.filter(p=>String(p.nome||'').trim()).map(p=>({categoria:String(p.categoria||'Diversos').trim(),nome:String(p.nome).trim(),preco:p.preco??0,mo:p.mo,min:p.min,max:p.max}));
+ try{const r=await rpc('admin_pecas',{p_codigo:OF.codigo,p_pin:ADMIN.pin,p_pecas:lista});OF.pecas=lista.map(p=>({...p}));GPECAS=OF.pecas.map(p=>({...p}));renderGPecas();renderCats();toast(r.total+' peças guardadas')}
+ catch(e){toast(e.message,1)}
+}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;const sep=(t.split('\n')[0].split(';').length>t.split('\n')[0].split(',').length)?';':',';
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==sep){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows}
+$('gCsv').onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const rd=new FileReader();rd.onload=()=>{
+ const rows=parseCSV(String(rd.result).replace(/^﻿/,''));if(rows.length<2)return toast('CSV vazio',1);
+ const nm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const h=rows[0].map(nm);
+ const ix=(...k)=>h.findIndex(x=>k.some(kk=>x.includes(kk)));
+ const iC=ix('categ'),iN=ix('peca','nome','descr','servi'),iP=ix('preco'),iM=ix('mao','obra'),iMin=ix('min'),iMax=ix('max'),iInt=ix('interv');
+ if(iN<0||iP<0)return toast('O CSV precisa das colunas Peça e Preço',1);
+ const pct=+OF.mo_pct||0;
+ const novas=rows.slice(1).filter(r=>(r[iN]||'').trim()).map(r=>{
+  const preco=num(r[iP]);let mo=iM>=0?numOrNull(r[iM]):null;if(mo!=null&&mo===Math.round(preco*pct/100))mo=null;
+  let min=iMin>=0?numOrNull(r[iMin]):null,max=iMax>=0?numOrNull(r[iMax]):null;
+  if(iInt>=0&&r[iInt]){const m=String(r[iInt]).match(/([\d.,]+)\s*[-–a]\s*([\d.,]+)/);if(m){min=num(m[1]);max=num(m[2])}}
+  return{categoria:(iC>=0?r[iC]:'').trim()||'Diversos',nome:r[iN].trim(),preco,mo,min,max};
+ });
+ if(GPECAS.length&&!confirm(novas.length+' peças no ficheiro. Substituir a lista atual?'))return;
+ GPECAS=novas;renderGPecas();toast(novas.length+' peças importadas. Carrega em "Guardar peças".');
+};rd.readAsText(file,'utf-8')};
+function exportarCsv(){
+ const q=v=>{v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const t='﻿Categoria;Peça;Preço;Mão de obra;Mín;Máx\n'+GPECAS.map(p=>[p.categoria,p.nome,p.preco,p.mo,p.min,p.max].map(q).join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='precos-'+OF.codigo+'.csv';a.click();
+}
+
+/* ===================== lista padrão ===================== */
+const PADRAO=[{"categoria":"Serviços","nome":"Mão de obra","preco":100,"mo":0,"min":50,"max":150},{"categoria":"Serviços","nome":"Diagnóstico OBD","preco":80,"mo":0,"min":40,"max":120},{"categoria":"Serviços","nome":"Teste em banco de potência","preco":150,"mo":0,"min":75,"max":225},{"categoria":"Serviços","nome":"Lavagem","preco":60,"mo":0,"min":30,"max":90},{"categoria":"Serviços","nome":"Reparação de motor","preco":250,"mo":0,"min":125,"max":375},{"categoria":"Serviços","nome":"Reparação de carroçaria","preco":250,"mo":0,"min":125,"max":375},{"categoria":"Serviços","nome":"Reparação do depósito","preco":150,"mo":0,"min":75,"max":225},{"categoria":"Serviços","nome":"Modificação cosmética","preco":500,"mo":0,"min":250,"max":750},{"categoria":"Serviços","nome":"Pintura","preco":1000,"mo":0,"min":500,"max":1500},{"categoria":"Serviços","nome":"Remover peça de performance","preco":150,"mo":0,"min":75,"max":225},{"categoria":"Serviços","nome":"Enchimento de garrafa de nitro","preco":180,"mo":0,"min":90,"max":270},{"categoria":"Serviços","nome":"Afinação de suspensão e rodas","preco":400,"mo":0,"min":200,"max":600},{"categoria":"Motor","nome":"Alternador","preco":234,"mo":null,"min":null,"max":null},{"categoria":"Motor","nome":"Motor de Arranque","preco":195,"mo":null,"min":null,"max":null},{"categoria":"Motor","nome":"Correia de Distribuição","preco":130,"mo":null,"min":null,"max":null},{"categoria":"Motor","nome":"Radiador","preco":338,"mo":null,"min":null,"max":null},{"categoria":"Motor","nome":"Junta da Cabeça","preco":520,"mo":null,"min":null,"max":null},{"categoria":"Combustível","nome":"Filtro de Combustível","preco":65,"mo":null,"min":null,"max":null},{"categoria":"Combustível","nome":"Bomba de Combustível","preco":299,"mo":null,"min":null,"max":null},{"categoria":"Combustível","nome":"Remendo de Depósito","preco":78,"mo":null,"min":null,"max":null},{"categoria":"Combustível","nome":"Depósito de Combustível","preco":650,"mo":null,"min":null,"max":null},{"categoria":"Elétricos","nome":"Carregador de Bordo","preco":494,"mo":null,"min":null,"max":null},{"categoria":"Elétricos","nome":"Cabo de Alta Tensão","preco":234,"mo":null,"min":null,"max":null},{"categoria":"Elétricos","nome":"Inversor","preco":845,"mo":null,"min":null,"max":null},{"categoria":"Elétricos","nome":"BMS (Gestor de Bateria)","preco":585,"mo":null,"min":null,"max":null},{"categoria":"Elétricos","nome":"Módulo de Bateria","preco":1300,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Massa de Enchimento","preco":26,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Primário","preco":20,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Chapa","preco":78,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Porta de Veículo","preco":156,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Capô de Veículo","preco":143,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Mala de Veículo","preco":143,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Para-choques","preco":91,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Farol","preco":39,"mo":null,"min":null,"max":null},{"categoria":"Carroçaria","nome":"Vidro de Veículo","preco":65,"mo":null,"min":null,"max":null},{"categoria":"Rodas e pneus","nome":"Pneus","preco":585,"mo":null,"min":null,"max":null},{"categoria":"Rodas e pneus","nome":"Pneu Novo","preco":65,"mo":null,"min":null,"max":null},{"categoria":"Rodas e pneus","nome":"Jantes","preco":1950,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Óleo do Motor","preco":195,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Filtro de Óleo","preco":98,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Filtro de Ar","preco":117,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Velas","preco":208,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Peças de Travagem","preco":481,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Peças de Suspensão","preco":520,"mo":null,"min":null,"max":null},{"categoria":"Manutenção","nome":"Embraiagem","preco":559,"mo":null,"min":null,"max":null},{"categoria":"Pintura","nome":"Lata de Tinta","preco":325,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Spoiler","preco":1950,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Parachoques Frontal","preco":1560,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Parachoques Traseiro","preco":1560,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Saia Lateral","preco":1300,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Escape","preco":1300,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Capô","preco":1950,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Buzina","preco":520,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Cosméticos","preco":780,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Estampa","preco":1105,"mo":null,"min":null,"max":null},{"categoria":"Estética","nome":"Película de Vidro","preco":910,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor D-1","preco":442,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor D-2","preco":553,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor D-3","preco":663,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor D-4","preco":774,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor D-5","preco":884,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor C-1","preco":611,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor C-2","preco":764,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor C-3","preco":917,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor C-4","preco":1070,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor C-5","preco":1222,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor B-1","preco":1053,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor B-2","preco":1317,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor B-3","preco":1580,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor B-4","preco":1843,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor B-5","preco":2106,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor A-1","preco":2275,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor A-2","preco":2844,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor A-3","preco":3413,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor A-4","preco":3982,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor A-5","preco":4550,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor S-1","preco":4875,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor S-2","preco":6094,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor S-3","preco":7313,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor S-4","preco":8532,"mo":null,"min":null,"max":null},{"categoria":"Perf.: motor","nome":"Motor S-5","preco":9750,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão D-1","preco":299,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão D-2","preco":374,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão D-3","preco":449,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão D-4","preco":524,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão C-1","preco":429,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão C-2","preco":537,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão C-3","preco":644,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão C-4","preco":751,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão B-1","preco":676,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão B-2","preco":845,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão B-3","preco":1014,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão B-4","preco":1183,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão A-1","preco":1430,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão A-2","preco":1788,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão A-3","preco":2145,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão A-4","preco":2503,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão S-1","preco":3185,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão S-2","preco":3982,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão S-3","preco":4778,"mo":null,"min":null,"max":null},{"categoria":"Perf.: transmissão","nome":"Transmissão S-4","preco":5574,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões D-1","preco":182,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões D-2","preco":228,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões D-3","preco":273,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões D-4","preco":319,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões C-1","preco":260,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões C-2","preco":325,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões C-3","preco":390,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões C-4","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões B-1","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões B-2","preco":569,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões B-3","preco":683,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões B-4","preco":797,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões A-1","preco":910,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões A-2","preco":1138,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões A-3","preco":1365,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões A-4","preco":1593,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões S-1","preco":1950,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões S-2","preco":2438,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões S-3","preco":2925,"mo":null,"min":null,"max":null},{"categoria":"Perf.: travões","nome":"Travões S-4","preco":3413,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-1","preco":182,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-2","preco":228,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-3","preco":273,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-4","preco":319,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-5","preco":364,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-6","preco":410,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão D-7","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-1","preco":260,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-2","preco":325,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-3","preco":390,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-4","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-5","preco":520,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-6","preco":585,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão C-7","preco":650,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-1","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-2","preco":569,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-3","preco":683,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-4","preco":797,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-5","preco":910,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-6","preco":1024,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão B-7","preco":1138,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-1","preco":910,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-2","preco":1138,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-3","preco":1365,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-4","preco":1593,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-5","preco":1820,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-6","preco":2048,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão A-7","preco":2275,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-1","preco":1950,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-2","preco":2438,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-3","preco":2925,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-4","preco":3413,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-5","preco":3900,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-6","preco":4388,"mo":null,"min":null,"max":null},{"categoria":"Perf.: suspensão","nome":"Suspensão S-7","preco":4875,"mo":null,"min":null,"max":null},{"categoria":"Perf.: blindagem","nome":"Blindagem D","preco":585,"mo":null,"min":null,"max":null},{"categoria":"Perf.: blindagem","nome":"Blindagem C","preco":845,"mo":null,"min":null,"max":null},{"categoria":"Perf.: blindagem","nome":"Blindagem B","preco":1365,"mo":null,"min":null,"max":null},{"categoria":"Perf.: blindagem","nome":"Blindagem A","preco":2860,"mo":null,"min":null,"max":null},{"categoria":"Perf.: blindagem","nome":"Blindagem S","preco":5915,"mo":null,"min":null,"max":null},{"categoria":"Perf.: turbo","nome":"Turbo D","preco":741,"mo":null,"min":null,"max":null},{"categoria":"Perf.: turbo","nome":"Turbo C","preco":1066,"mo":null,"min":null,"max":null},{"categoria":"Perf.: turbo","nome":"Turbo B","preco":1625,"mo":null,"min":null,"max":null},{"categoria":"Perf.: turbo","nome":"Turbo A","preco":3445,"mo":null,"min":null,"max":null},{"categoria":"Perf.: turbo","nome":"Turbo S","preco":7085,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Kit de Nitro Básico","preco":3770,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Kit de Nitro Sport","preco":6045,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Kit de Nitro Racing","preco":9100,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Garrafa de Nitro Vazia","preco":260,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Cilindro de N2O","preco":910,"mo":null,"min":null,"max":null},{"categoria":"Perf.: nitro","nome":"Corante para Purga de Nitro","preco":520,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Ferramentas do Mecânico","preco":455,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Scanner OBD","preco":650,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Reparação de Motor","preco":156,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Reparação de Carroçaria","preco":130,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Reparação Completa","preco":780,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Reparação Marítimo","preco":780,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Kit de Reparação Aeronáutico","preco":1170,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Corda de Reboque","preco":260,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Absorvente de Óleo","preco":7,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Vassoura","preco":20,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Pano de Limpeza do Carro","preco":7,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Controlador de Neons","preco":1560,"mo":null,"min":null,"max":null},{"categoria":"Ferramentas","nome":"Chave de Fendas","preco":65,"mo":null,"min":null,"max":null}];
+
+/* ===================== arranque ===================== */
+$('inCodigo').addEventListener('keydown',e=>{if(e.key==='Enter')entrarCodigo()});
+$('gPin').addEventListener('keydown',e=>{if(e.key==='Enter')loginDono()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{const p=new URLSearchParams(location.search).get('c');if(p)return abrirOficina(p.toUpperCase());if(S.atual)await abrirOficina(S.atual);if(!OF)mostrarInicio()})();
+</script>
+</body>
+</html>
