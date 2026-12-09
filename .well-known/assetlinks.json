@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nebur301.twa",
+        "sha256_cert_fingerprints": ["3C:A1:A3:23:D2:9B:48:40:0A:D3:A5:6C:02:83:48:63:CC:14:08:3B:F0:49:9A:74:FE:1A:91:13:F6:8E:2D:1B"]
+      }
+    }]
